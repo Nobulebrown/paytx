@@ -3,8 +3,6 @@ import { webhookCallback } from "grammy";
 import { getBot } from "../../../src/bot";
 import { getTelegramConfig } from "../../../src/lib/config";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
