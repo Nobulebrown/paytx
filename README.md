@@ -1,4 +1,4 @@
-# Paytx
+# Payetx
 
 **Pay your team on Solana without leaving Telegram.**
 
@@ -6,7 +6,7 @@
 /pay @dev $200 SOL for bugfix
 ```
 
-Paytx turns that one message into a preview, a one-tap payment link, and a verified receipt. Amounts are set in USD and converted to the token using live **CoinGecko API** prices. Paytx is non-custodial: it never holds keys or funds.
+Payetx turns that one message into a preview, a one-tap payment link, and a verified receipt. Amounts are set in USD and converted to the token using live **CoinGecko API** prices. Payetx is non-custodial: it never holds keys or funds.
 
 Built for the **Long Tail** Solana hackathon (Superteam × CoinGecko API), December 2026.
 
@@ -17,7 +17,7 @@ Built for the **Long Tail** Solana hackathon (Superteam × CoinGecko API), Decem
 - **Demo video (under 3 min):** [TODO: link]
 - **Track:** Consumer
 
-![Paytx demo](public/demo.gif)
+![Payetx demo](public/demo.gif)
 
 ---
 
@@ -25,13 +25,13 @@ Built for the **Long Tail** Solana hackathon (Superteam × CoinGecko API), Decem
 
 Small web3 teams and hackathon collaborators struggle with quick payouts. When a dev finishes a $200 task, the team lead has to open a wallet, paste an address (hoping it's right), pick a token amount, approve the transaction, and then record it somewhere. Existing crypto-payroll tools are built for bigger teams and are heavy for micro-payments.
 
-## What Paytx does
+## What Payetx does
 
 - **One-line payouts.** A manager types `/pay @dev $200 SOL for bugfix` in a Telegram group.
-- **USD in, any allowed token out.** Paytx fetches the live CoinGecko price and calculates the exact token amount.
+- **USD in, any allowed token out.** Payetx fetches the live CoinGecko price and calculates the exact token amount.
 - **Preview before money moves.** A card shows the recipient (shortened address), USD value, token amount, rate, memo and a 10-minute quote timer, with Confirm and Cancel buttons.
-- **One-tap payment.** Paytx posts a Solana Action link and QR code. Tapping it opens the wallet with everything filled in.
-- **Verified receipts.** Paytx marks a payout as paid only after it confirms the onchain transaction matches what was requested, then edits the original message and DMs the recipient.
+- **One-tap payment.** Payetx posts a Solana Action link and QR code. Tapping it opens the wallet with everything filled in.
+- **Verified receipts.** Payetx marks a payout as paid only after it confirms the onchain transaction matches what was requested, then edits the original message and DMs the recipient.
 - **Token safety check.** For long-tail tokens, CoinGecko onchain data (liquidity, pool age, activity) is checked and a warning is shown before payment.
 - **Reports.** `/history` and `/report` summarize payouts in USD.
 
@@ -80,7 +80,7 @@ The full flow diagram is in [`docs/flow.md`](docs/flow.md), and the file layout 
 
 ## How Coingecko API is used
 
-CoinGecko data is central to Paytx: without it the bot can't turn "$200" into a correct token amount or warn about risky tokens. All calls are made **server-side** with the key in the `x-cg-pro-api-key` header against the Pro base URL (`https://pro-api.coingecko.com/api/v3`).
+CoinGecko data is central to Payetx: without it the bot can't turn "$200" into a correct token amount or warn about risky tokens. All calls are made **server-side** with the key in the `x-cg-pro-api-key` header against the Pro base URL (`https://pro-api.coingecko.com/api/v3`).
 
 | Use | Endpoint type | Why |
 |---|---|---|
@@ -100,11 +100,11 @@ Design choices:
 ## How Solana is used
 
 - **Solana Actions / Blinks.** `/actions.json` and `/api/actions/pay` follow the Actions spec (GET returns metadata, POST returns a transaction for the wallet to sign, with CORS on Action routes).
-- **SOL and SPL token transfers.** Paytx builds the transfer, and adds a create-token-account instruction when the recipient doesn't have one yet.
+- **SOL and SPL token transfers.** Payetx builds the transfer, and adds a create-token-account instruction when the recipient doesn't have one yet.
 - **Memo program.** Each payout carries a short, sanitized memo (e.g. "bugfix"). The preview warns that memos are public onchain.
-- **Reference keys.** Each payment gets a unique reference public key added to the transaction. Paytx uses it to locate the transaction onchain.
+- **Reference keys.** Each payment gets a unique reference public key added to the transaction. Payetx uses it to locate the transaction onchain.
 - **Onchain verification.** Before marking a payment paid, the server fetches the confirmed transaction and checks the destination, mint, amount and memo.
-- **Non-custodial.** The payer signs in their own wallet (e.g. Phantom). Paytx never sees a private key.
+- **Non-custodial.** The payer signs in their own wallet (e.g. Phantom). Payetx never sees a private key.
 
 ---
 
@@ -123,7 +123,7 @@ Design choices:
 
 ```bash
 git clone [TODO: repo URL]
-cd paytx
+cd Payetx
 npm install
 cp .env.example .env.local
 ```
@@ -182,7 +182,7 @@ Tests cover command parsing, USD-to-token math, onchain verification, tampered A
 
 ## Try it (for judges)
 
-You can test Paytx with the live bot, or run your own copy using the steps above.
+You can test Payetx with the live bot, or run your own copy using the steps above.
 
 **With the live bot** (use small amounts; payments are real onchain transactions on mainnet):
 
@@ -205,7 +205,7 @@ You can test Paytx with the live bot, or run your own copy using the steps above
 
 ## Security
 
-- **Non-custodial.** No private keys or funds are ever held by Paytx.
+- **Non-custodial.** No private keys or funds are ever held by Payetx.
 - **Webhook protection.** The Telegram webhook is registered with a secret token and requests without it are rejected.
 - **Server-trusted values only.** The Action POST accepts a payment ID and payer public key. Amount, recipient and token come from the stored record.
 - **Quote expiry and single use.** Expired, cancelled or already-paid payments are rejected.

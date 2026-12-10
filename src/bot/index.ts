@@ -150,7 +150,10 @@ function registerHandlers(b: Bot) {
   b.on("message:text", async (ctx) => {
     if (ctx.chat.type !== "private") return;
     const text = ctx.message.text;
-    if (text.startsWith("/")) return;
+    if (text.startsWith("/")) {
+        await ctx.reply("That command is not available yet.")
+        return;
+    }
 
     const userId = ctx.from.id;
     if (await consumeAwaitingWallet(userId)) {

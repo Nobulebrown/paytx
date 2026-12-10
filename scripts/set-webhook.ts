@@ -1,27 +1,58 @@
-import { timingSafeEqual } from "node:crypto";
-import { webhookCallback } from "grammy";
-import { getBot } from "../src/bot";
-import { getTelegramConfig } from "../src/lib/config";
+import { getAppConfig, getTelegramConfig } from "../src/lib/config";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+type TelegramResponse = {
+  ok: boolean;
+  description?: string;
+  result?: Record<string, unknown>;
+};
 
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
+async function telegram(
+  token: string,
+  method: string,
+  body?: Record<string, unknown>,
+): Promise<TelegramResponse> {
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+  });
+  return (await res.json()) as TelegramResponse;
 }
 
-export async function POST(req: Request): Promise<Response> {
-  const { TELEGRAM_WEBHOOK_SECRET } = getTelegramConfig();
+async function main() {
+  const { TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } = getTelegramConfig();
 
-  // Telegram sends the secret_token we registered in this header.
-  // Anything without it is not from Telegram, so reject it before parsing.
-  const received = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
-  if (!safeEqual(received, TELEGRAM_WEBHOOK_SECRET)) {
-    return new Response("Unauthorized", { status: 401 });
+  if (process.argv.includes("--info")) {
+    const info = await telegram(TELEGRAM_BOT_TOKEN, "getWebhookInfo");
+    const r = info.result ?? {};
+    console.log("Webhook URL:     ", r.url || "(not set)");
+    console.log("Pending updates: ", r.pending_update_count);
+    console.log("Last error:      ", r.last_error_message ?? "none");
+    return;
   }
 
-  const handle = webhookCallback(getBot(), "std/http");
-  return handle(req);
+  const { APP_URL } = getAppConfig();
+  const url = `${APP_URL.replace(/\/$/, "")}/api/telegram`;
+
+  if (!url.startsWith("https://")) {
+    throw new Error("APP_URL must be a public https:// URL for Telegram webhooks");
+  }
+
+  const result = await telegram(TELEGRAM_BOT_TOKEN, "setWebhook", {
+    url,
+    secret_token: TELEGRAM_WEBHOOK_SECRET,
+    allowed_updates: ["message", "callback_query"],
+    drop_pending_updates: true,
+  });
+
+  if (!result.ok) {
+    throw new Error(`Telegram refused the webhook: ${result.description}`);
+  }
+
+  console.log("Webhook set:", url);
 }
+
+main().catch((err) => {
+  console.error("Failed:", err instanceof Error ? err.message : err);
+  process.exit(1);
+});
