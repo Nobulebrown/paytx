@@ -151,7 +151,7 @@ function registerHandlers(b: Bot) {
     if (ctx.chat.type !== "private") return;
     const text = ctx.message.text;
     if (text.startsWith("/")) {
-        await ctx.reply("That command is not available yet.")
+        await ctx.reply("That command is not available")
         return;
     }
 
