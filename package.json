@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test":"vitest run"
+    "test": "vitest run"
   },
   "dependencies": {
     "@solana/actions": "^1.6.6",
@@ -15,7 +15,9 @@
     "@solana/web3.js": "^1.99.0",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
+    "framer-motion": "^15.0.3",
     "grammy": "^1.48.0",
+    "lucide-react": "^1.93.0",
     "next": "16.5.1",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
