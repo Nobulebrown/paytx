@@ -1,6 +1,7 @@
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import { PublicKey } from "@solana/web3.js";
 import { getTelegramConfig } from "../lib/config";
+import { registerPayHandlers } from "./commands/pay";
 import {
   clearPendingWallet,
   consumeAwaitingWallet,
@@ -145,6 +146,7 @@ function registerHandlers(b: Bot) {
       parse_mode: "HTML",
     });
   });
+  registerPayHandlers(b);
 
   // Plain text in a DM: treat it as an address if we asked for one.
   b.on("message:text", async (ctx) => {
